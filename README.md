@@ -18,20 +18,20 @@
   </a>
 </p>
 
-Scaffold your stack, skip the setup. **ScaFlow** (`create-scaflow`) is a lightweight, interactive CLI for scaffolding full-stack and single-layer web applications with only the technologies you choose — built for **Next.js App Router**, **React + Vite**, **Express.js**, **PostgreSQL**, **TypeScript**, and **Tailwind CSS**.
+An interactive, lightweight CLI for scaffolding full-stack and single-layer web applications with only the technologies you need. Pick your frontend, backend, database, language, and styling in the terminal — **ScaFlow** generates a clean, wired-up workspace in seconds with zero unused boilerplate.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/saurabhhdev/scaflow-web/main/public/preview.png" alt="ScaFlow CLI" width="700" />
 </p>
 
-🌐 [Website Repo](https://github.com/saurabhhdev/scaflow-web) &nbsp;•&nbsp; 📦 [npm Package](https://www.npmjs.com/package/create-scaflow)
+📦 [npm Package](https://www.npmjs.com/package/create-scaflow) &nbsp;•&nbsp; 💻 [Source Code](https://github.com/saurabhhdev/create-scaflow)
 
 ---
 
 ## ⚡ Quick Start
 
 ```bash
-# Interactive (prompts for project name and stack choices)
+# Interactive (prompts for project name, default: my-app, and stack choices)
 npx create-scaflow
 
 # Or pass the project name directly
@@ -40,9 +40,9 @@ cd my-project
 npm run dev
 ```
 
-The CLI guides you through choosing your stack, scaffolds only the files you need, optionally runs `npm install`, and wires up a single root `npm run dev` command.
+Requires **Node.js `>= 18.0.0`**. The CLI validates your target directory, generates only the selected stack files, optionally runs `npm install`, and configures a root `npm run dev` command.
 
-### CLI Options
+### CLI Usage & Options
 
 ```text
 Usage:
@@ -55,30 +55,46 @@ Options:
 
 ---
 
-## 🧩 Supported Stack
+## 🧩 Interactive Prompt Flow
 
-Pick only the layers your project needs:
+When you run `npx create-scaflow`, the CLI walks you through each layer:
 
-| Layer | Options |
+| Step | Prompt | Available Options |
+| --- | --- | --- |
+| **1. Project Name** | `Project name:` | Folder name (default: `my-app`, lowercase alphanumeric, `-`, `_`, `.`) |
+| **2. Frontend** | `Select a frontend framework:` | `Next.js App Router`, `React + Vite`, or `None` |
+| **3. Backend** | `Select a backend framework:` | `Express.js` or `None` |
+| **4. Database** | `Select a database:` | `PostgreSQL` (`pg`) or `None` |
+| **5. Language** | `Select a language:` | `TypeScript` or `JavaScript` |
+| **6. Styling** | `Select styling:` *(skipped if Frontend is `None`)* | `Tailwind CSS` or `Default CSS` |
+| **7. Dependencies** | `Install dependencies with npm?` | `Yes` (default) or `No` |
+
+> At least a **Frontend** or a **Backend** framework must be selected. ScaFlow never overwrites non-empty target directories.
+
+---
+
+## 🔌 What Gets Wired Up
+
+Depending on your selections, the CLI automatically configures everything needed to run locally out of the box:
+
+| Concern | Configuration Generated |
 | --- | --- |
-| **Frontend** | `Next.js App Router`, `React + Vite`, or `None` |
-| **Backend** | `Express.js` or `None` |
-| **Database** | `PostgreSQL (pg)` or `None` |
-| **Language** | `TypeScript` or `JavaScript` |
-| **Styling** | `Tailwind CSS` or `Default CSS` |
-| **Package Manager** | `npm` (`npm workspaces` for full-stack) |
+| **Workspace Scripts** | Full-stack projects use `npm workspaces` (`apps/web`, `apps/api`) with `concurrently` for root `npm run dev`, `npm run build`, and `npm run start`. Single-layer projects run directly from the root. |
+| **API Endpoints** | Express.js includes `GET /api/health` and `GET /api/hello` routes with CORS pre-configured for `http://localhost:3000` (Next.js) or `http://localhost:5173` (Vite). |
+| **Environment Variables** | `.env.example` is tailored to your stack (`PORT=4000`, `CORS_ORIGIN`, `DATABASE_URL`, `NEXT_PUBLIC_API_URL` or `VITE_API_URL`). |
+| **Database Layer** | Selecting PostgreSQL adds `pg` connection pooling and a starter SQL schema inside the API workspace. |
+| **Repo Hygiene** | Generates `.gitignore` (`node_modules/`, `dist/`, `.next/`, `out/`, `.env*`, logs) and a stack-specific `README.md`. |
 
 ---
 
 ## ✨ Features
 
-- **Minimal interactive prompts** powered by `@clack/prompts`
-- **Zero bloat** — generates only the technologies you select
-- **Full-stack API wiring** — connects your frontend and Express.js backend with sample `/api/hello` and `/api/health` endpoints
-- **PostgreSQL ready** — includes `pg` connection pooling and a sample SQL schema when PostgreSQL is selected
-- **Safe scaffolding** — validates project names, stack selections, and target directories without overwriting existing files
-- **Ready-to-run workspace** — generates `.env.example`, `.gitignore`, project `README.md`, and root `npm run dev`
-- **Optional automatic install** — runs `npm install` for you right after generation
+- **Focused interactive CLI** — minimal, fast prompts powered by `@clack/prompts`
+- **Zero unused boilerplate** — only writes files, dependencies, and env vars for the stack you picked
+- **Full-stack & single-layer modes** — scaffold `Next.js`/`React + Vite` + `Express.js` together in a monorepo, or either layer standalone
+- **Safe directory checks** — validates npm-compatible project names and refuses to overwrite existing non-empty folders
+- **TypeScript & JavaScript support** — generates matching configs (`tsconfig.json`, types, and scripts) for your chosen language
+- **Optional automatic install** — runs `npm install` at the end of scaffolding or lets you install manually later
 
 ---
 
@@ -89,34 +105,40 @@ Pick only the layers your project needs:
 ```text
 my-project/
 ├── apps/
-│   ├── api/          # Express.js backend (+ PostgreSQL pool & schema if selected)
+│   ├── api/          # Express.js server (+ PostgreSQL pool & SQL schema if selected)
 │   └── web/          # Next.js App Router or React + Vite frontend
-├── .env.example
+├── .env.example      # Pre-filled ports, CORS origin, API URL, and DATABASE_URL
 ├── .gitignore
-├── package.json      # npm workspaces + root `npm run dev`
+├── package.json      # npm workspaces + root dev, build, and start scripts
 └── README.md
 ```
 
 ### Single-Layer (Frontend-only or Backend-only)
 
-Generates a clean single-package project directly at `my-project/` with a root `npm run dev` script.
+Generates a single-package project directly at `my-project/` with root `npm run dev`, `package.json`, `.env.example`, `.gitignore`, and `README.md`.
 
 ---
 
-## 🛠️ Local Development
+## 🛠️ Local CLI Development
+
+Want to contribute to `create-scaflow` or run it from source?
 
 ```bash
+git clone https://github.com/saurabhhdev/create-scaflow.git
+cd create-scaflow
 npm install
-npm run typecheck
-npm run build
-npm test
+
+npm run typecheck   # Type-check with TypeScript
+npm run build       # Bundle CLI with tsup
+npm test            # Run Vitest test suite
+npm start           # Run dist/index.js locally
 ```
 
 ---
 
 ## 🙌 Credits
 
-Built by **[Saurabh](https://github.com/saurabhhdev)** with [TypeScript](https://www.typescriptlang.org/), [@clack/prompts](https://github.com/bombshell-dev/clack), and [tsup](https://tsup.egoist.dev/).
+Built by **[Saurabh](https://github.com/saurabhhdev)** with [TypeScript](https://www.typescriptlang.org/), [@clack/prompts](https://github.com/bombshell-dev/clack), [tsup](https://tsup.egoist.dev/), and [Vitest](https://vitest.dev/).
 
 If this helped you, a ⭐ on the [repo](https://github.com/saurabhhdev/create-scaflow) means a lot!
 
