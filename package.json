@@ -1,0 +1,45 @@
+{
+  "name": "create-scaflow",
+  "version": "0.1.0",
+  "description": "Lightweight, interactive CLI for scaffolding full-stack web applications",
+  "type": "module",
+  "bin": {
+    "create-scaflow": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "start": "node dist/index.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "cli",
+    "scaffolding",
+    "fullstack",
+    "nextjs",
+    "react",
+    "vite",
+    "express",
+    "postgresql",
+    "typescript",
+    "scaflow"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@clack/prompts": "^0.10.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
